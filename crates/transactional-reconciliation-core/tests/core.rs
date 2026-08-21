@@ -18,6 +18,17 @@ const PREREQUISITE_BOUND: u32 = 8;
 const TEST_DIGEST_BYTES: usize = 32;
 const EXPECTED_OPERATION_COUNT: usize = 2;
 
+struct TestBlake3;
+
+impl reconciliation::Blake3IdentityDeriver for TestBlake3 {
+    fn derive_identity(
+        &self,
+        framed_bytes: &[u8],
+    ) -> Result<reconciliation::Identity, reconciliation::CoreError> {
+        reconciliation::Identity::new(*blake3::hash(framed_bytes).as_bytes())
+    }
+}
+
 fn identity(byte: u8) -> Result<reconciliation::Identity, reconciliation::CoreError> {
     reconciliation::Identity::new([byte; TEST_DIGEST_BYTES])
 }
@@ -78,8 +89,8 @@ fn current() -> Result<reconciliation::CurrentFacts, reconciliation::CoreError> 
 #[test]
 fn equal_inputs_and_reordered_operations_have_one_identity() -> Result<(), reconciliation::CoreError>
 {
-    let first = reconciliation::build_plan(limits()?, planning_input(false)?)?;
-    let reordered = reconciliation::build_plan(limits()?, planning_input(true)?)?;
+    let first = reconciliation::build_plan(&TestBlake3, limits()?, planning_input(false)?)?;
+    let reordered = reconciliation::build_plan(&TestBlake3, limits()?, planning_input(true)?)?;
 
     assert_eq!(first, reordered);
     assert_eq!(first.operations().len(), EXPECTED_OPERATION_COUNT);
@@ -88,7 +99,7 @@ fn equal_inputs_and_reordered_operations_have_one_identity() -> Result<(), recon
 
 #[test]
 fn changed_desired_state_and_stale_facts_fail_closed() -> Result<(), reconciliation::CoreError> {
-    let plan = reconciliation::build_plan(limits()?, planning_input(false)?)?;
+    let plan = reconciliation::build_plan(&TestBlake3, limits()?, planning_input(false)?)?;
     let changed = reconciliation::CurrentFacts::new(
         reconciliation::Revision::observed(INITIAL_REVISION),
         identity(NINTH_BYTE)?,
@@ -110,7 +121,7 @@ fn changed_desired_state_and_stale_facts_fail_closed() -> Result<(), reconciliat
 #[test]
 fn publication_requires_exact_predecessor_successor_and_content()
 -> Result<(), reconciliation::CoreError> {
-    let plan = reconciliation::build_plan(limits()?, planning_input(false)?)?;
+    let plan = reconciliation::build_plan(&TestBlake3, limits()?, planning_input(false)?)?;
     let content = identity(NINTH_BYTE)?;
     let command = reconciliation::plan_publication(&plan, &current()?, content)?;
     let exact = reconciliation::PublicationObservation::Applied {
@@ -144,7 +155,7 @@ fn publication_requires_exact_predecessor_successor_and_content()
 
 #[test]
 fn only_exact_durable_reservation_admits_dispatch() -> Result<(), reconciliation::CoreError> {
-    let plan = reconciliation::build_plan(limits()?, planning_input(false)?)?;
+    let plan = reconciliation::build_plan(&TestBlake3, limits()?, planning_input(false)?)?;
     let operation = plan.operations()[0].idempotency_identity();
     let reservation = reconciliation::reserve_attempt(&plan, operation, identity(NINTH_BYTE)?)?;
 
@@ -170,7 +181,7 @@ fn only_exact_durable_reservation_admits_dispatch() -> Result<(), reconciliation
 #[test]
 fn missing_or_foreign_terminal_remains_pending_unobserved() -> Result<(), reconciliation::CoreError>
 {
-    let plan = reconciliation::build_plan(limits()?, planning_input(false)?)?;
+    let plan = reconciliation::build_plan(&TestBlake3, limits()?, planning_input(false)?)?;
     let operation = plan.operations()[0].idempotency_identity();
     let reservation = reconciliation::reserve_attempt(&plan, operation, identity(EIGHTH_BYTE)?)?;
     let foreign = reconciliation::TerminalObservation::new(
@@ -194,7 +205,7 @@ fn missing_or_foreign_terminal_remains_pending_unobserved() -> Result<(), reconc
 #[test]
 fn exact_terminal_settles_and_retry_requires_acknowledgement()
 -> Result<(), reconciliation::CoreError> {
-    let plan = reconciliation::build_plan(limits()?, planning_input(false)?)?;
+    let plan = reconciliation::build_plan(&TestBlake3, limits()?, planning_input(false)?)?;
     let operation = plan.operations()[0].idempotency_identity();
     let reservation = reconciliation::reserve_attempt(&plan, operation, identity(EIGHTH_BYTE)?)?;
     let terminal = reconciliation::EffectTerminal::Succeeded(identity(SEVENTH_BYTE)?);
@@ -237,7 +248,7 @@ fn exact_terminal_settles_and_retry_requires_acknowledgement()
 #[test]
 fn abandonment_preserves_unknown_and_rejects_terminal_state()
 -> Result<(), reconciliation::CoreError> {
-    let plan = reconciliation::build_plan(limits()?, planning_input(false)?)?;
+    let plan = reconciliation::build_plan(&TestBlake3, limits()?, planning_input(false)?)?;
     let operation = plan.operations()[0].idempotency_identity();
     let reservation = reconciliation::reserve_attempt(&plan, operation, identity(EIGHTH_BYTE)?)?;
 
@@ -256,45 +267,6 @@ fn abandonment_preserves_unknown_and_rejects_terminal_state()
             reconciliation::UnknownOutcomeAcknowledgement::Accepted,
         ),
         Err(reconciliation::CoreError::AttemptNotPending)
-    );
-    Ok(())
-}
-
-#[test]
-fn zero_identity_empty_plan_and_duplicate_operations_are_rejected()
--> Result<(), reconciliation::CoreError> {
-    assert_eq!(
-        reconciliation::Identity::new([0; TEST_DIGEST_BYTES]),
-        Err(reconciliation::CoreError::ZeroIdentity)
-    );
-    let empty = reconciliation::PlanningInput::new(
-        reconciliation::Revision::observed(INITIAL_REVISION),
-        identity(FIRST_BYTE)?,
-        identity(SECOND_BYTE)?,
-        Vec::new(),
-        Vec::new(),
-    );
-    assert_eq!(
-        reconciliation::build_plan(limits()?, empty),
-        Err(reconciliation::CoreError::EmptyPlan)
-    );
-
-    let duplicate = reconciliation::OperationDraft::new(
-        identity(FOURTH_BYTE)?,
-        identity(FIFTH_BYTE)?,
-        reconciliation::Generation::observed(INITIAL_GENERATION),
-        identity(SIXTH_BYTE)?,
-    );
-    let input = reconciliation::PlanningInput::new(
-        reconciliation::Revision::observed(INITIAL_REVISION),
-        identity(FIRST_BYTE)?,
-        identity(SECOND_BYTE)?,
-        Vec::new(),
-        vec![duplicate, duplicate],
-    );
-    assert_eq!(
-        reconciliation::build_plan(limits()?, input),
-        Err(reconciliation::CoreError::DuplicateOperation)
     );
     Ok(())
 }

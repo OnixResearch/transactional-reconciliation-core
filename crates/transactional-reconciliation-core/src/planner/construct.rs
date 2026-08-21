@@ -6,6 +6,7 @@ const PLAN_BASE_PART_COUNT: usize = 3;
 
 /// Build one bounded, canonical, BLAKE3-identified plan.
 pub fn build_plan(
+    deriver: &impl crate::name::Blake3IdentityDeriver,
     limits: crate::bounds::Limits,
     mut input: super::PlanningInput,
 ) -> Result<super::ImmutablePlan, crate::issue::CoreError> {
@@ -29,7 +30,7 @@ pub fn build_plan(
         .operations
         .iter()
         .copied()
-        .map(super::OperationDraft::normalize)
+        .map(|operation| operation.normalize(deriver))
         .collect::<Result<alloc::vec::Vec<_>, _>>()?;
     operations.sort_unstable_by_key(super::Operation::idempotency_identity);
     debug_assert!(!operations.is_empty());
@@ -39,7 +40,7 @@ pub fn build_plan(
     {
         return Err(crate::issue::CoreError::DuplicateOperation);
     }
-    let identity = derive_identity(&input, &operations)?;
+    let identity = derive_identity(deriver, &input, &operations)?;
     debug_assert_eq!(operations.len(), input.operations.len());
     Ok(super::ImmutablePlan {
         identity,
@@ -52,6 +53,7 @@ pub fn build_plan(
 }
 
 fn derive_identity(
+    deriver: &impl crate::name::Blake3IdentityDeriver,
     input: &super::PlanningInput,
     operations: &[super::Operation],
 ) -> Result<crate::name::Identity, crate::issue::CoreError> {
@@ -76,5 +78,5 @@ fn derive_identity(
         parts.push(operation.idempotency_identity.as_bytes().as_slice());
     }
     debug_assert_eq!(parts.len(), total_parts);
-    crate::name::Identity::derive(PLAN_DOMAIN, &parts)
+    crate::name::Identity::derive(deriver, PLAN_DOMAIN, &parts)
 }

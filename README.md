@@ -4,6 +4,8 @@
 
 The `no_std + alloc` core receives explicit facts. It returns plans, classifications, reservations, and effect intents.
 
+Consumers inject one pure `Blake3IdentityDeriver`. This port lets each consumer retain its reviewed BLAKE3 patch cohort without changing canonical framing.
+
 Consumers retain storage transactions, clocks, locks, effects, cancellation, cleanup, product policy, authority, and evidence.
 
 ## Source

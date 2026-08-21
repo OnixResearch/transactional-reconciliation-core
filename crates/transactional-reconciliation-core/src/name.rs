@@ -3,6 +3,12 @@
 const DIGEST_BYTES: usize = 32;
 const LENGTH_FRAME_BYTES: usize = 8;
 
+/// A pure BLAKE3 identity function supplied by a consumer or test adapter.
+pub trait Blake3IdentityDeriver {
+    /// Hash canonical framed bytes and return the nonzero BLAKE3 identity.
+    fn derive_identity(&self, framed_bytes: &[u8]) -> Result<Identity, crate::issue::CoreError>;
+}
+
 /// A nonzero BLAKE3-sized identity.
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
 pub struct Identity([u8; DIGEST_BYTES]);
@@ -22,7 +28,11 @@ impl Identity {
         &self.0
     }
 
-    pub(crate) fn derive(domain: &[u8], parts: &[&[u8]]) -> Result<Self, crate::issue::CoreError> {
+    pub(crate) fn derive(
+        deriver: &impl Blake3IdentityDeriver,
+        domain: &[u8],
+        parts: &[&[u8]],
+    ) -> Result<Self, crate::issue::CoreError> {
         let mut capacity_bytes = framed_length(domain)?;
         for part in parts {
             capacity_bytes = capacity_bytes
@@ -43,7 +53,7 @@ impl Identity {
             framed.extend_from_slice(part);
         }
         debug_assert_eq!(framed.len(), capacity_bytes);
-        Self::new(*blake3::hash(&framed).as_bytes())
+        deriver.derive_identity(&framed)
     }
 }
 

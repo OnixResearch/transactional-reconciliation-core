@@ -4,10 +4,11 @@ A consumer supplies all observations and executes all effects.
 
 ## Planning
 
-1. Normalize product values into stable identities.
-2. Supply current revision, desired-state identity, policy identity, prerequisites, and operations.
-3. Build one bounded immutable plan.
-4. Store or review the exact plan identity.
+1. Implement `Blake3IdentityDeriver` with the consumer's reviewed BLAKE3 implementation.
+2. Normalize product values into stable identities.
+3. Supply current revision, desired-state identity, policy identity, prerequisites, and operations.
+4. Build one bounded immutable plan with the BLAKE3 identity deriver.
+5. Store or review the exact plan identity.
 
 ## Publication
 

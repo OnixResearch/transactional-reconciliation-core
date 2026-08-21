@@ -28,7 +28,7 @@ pub use execution::{
     plan_retry, recover_attempt, reserve_attempt,
 };
 pub use issue::CoreError;
-pub use name::{Generation, Identity, Revision};
+pub use name::{Blake3IdentityDeriver, Generation, Identity, Revision};
 pub use planner::{
     CurrentFacts, FreshnessError, ImmutablePlan, Operation, OperationDraft, PlanningInput,
     Prerequisite, build_plan, check_freshness,

@@ -58,9 +58,13 @@ impl OperationDraft {
         }
     }
 
-    fn normalize(self) -> Result<Operation, crate::issue::CoreError> {
+    fn normalize(
+        self,
+        deriver: &impl crate::name::Blake3IdentityDeriver,
+    ) -> Result<Operation, crate::issue::CoreError> {
         let generation = self.generation.bytes();
         let idempotency_identity = crate::name::Identity::derive(
+            deriver,
             OPERATION_DOMAIN,
             &[
                 self.subject.as_bytes(),

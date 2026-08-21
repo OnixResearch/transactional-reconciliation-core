@@ -14,6 +14,17 @@ const PREREQUISITE_BOUND: u32 = 2;
 const OBSERVED_REVISION: u64 = 4;
 const OPERATION_GENERATION: u64 = 1;
 
+struct TestBlake3;
+
+impl reconciliation::Blake3IdentityDeriver for TestBlake3 {
+    fn derive_identity(
+        &self,
+        framed_bytes: &[u8],
+    ) -> Result<reconciliation::Identity, reconciliation::CoreError> {
+        reconciliation::Identity::new(*blake3::hash(framed_bytes).as_bytes())
+    }
+}
+
 fn identity(byte: u8) -> Result<reconciliation::Identity, reconciliation::CoreError> {
     reconciliation::Identity::new([byte; TEST_DIGEST_BYTES])
 }
@@ -45,7 +56,7 @@ fn fixture() -> Result<
         reconciliation::Bound::new(OPERATION_BOUND)?,
         reconciliation::Bound::new(PREREQUISITE_BOUND)?,
     );
-    let plan = reconciliation::build_plan(limits, input)?;
+    let plan = reconciliation::build_plan(&TestBlake3, limits, input)?;
     let operation_identity = plan.operations()[0].idempotency_identity();
     let current = reconciliation::CurrentFacts::new(
         reconciliation::Revision::observed(OBSERVED_REVISION),
