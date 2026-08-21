@@ -10,6 +10,18 @@ pub struct AttemptReservation {
 }
 
 impl AttemptReservation {
+    /// Return the immutable plan identity.
+    #[must_use]
+    pub const fn plan_identity(&self) -> crate::name::Identity {
+        self.plan_identity
+    }
+
+    /// Return the logical operation identity.
+    #[must_use]
+    pub const fn operation_identity(&self) -> crate::name::Identity {
+        self.operation_identity
+    }
+
     /// Return the distinct identity for this dispatch attempt.
     #[must_use]
     pub const fn attempt_identity(&self) -> crate::name::Identity {

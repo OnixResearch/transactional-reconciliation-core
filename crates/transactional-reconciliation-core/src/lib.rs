@@ -15,6 +15,7 @@ mod execution;
 mod issue;
 mod name;
 mod planner;
+mod storage;
 
 pub use bounds::{Bound, Limits};
 pub use cas::{
@@ -32,4 +33,9 @@ pub use name::{Blake3IdentityDeriver, Generation, Identity, Revision};
 pub use planner::{
     CurrentFacts, FreshnessError, ImmutablePlan, Operation, OperationDraft, PlanningInput,
     Prerequisite, build_plan, check_freshness,
+};
+pub use storage::{
+    CommitObservation, PersistenceBinding, PersistenceDecision, PersistenceState,
+    PublishedReservation, QuarantineReason, QuarantineStatus, ReadBackObservation, ReopenIntent,
+    admit_published, classify_commit, reconcile_read_back,
 };

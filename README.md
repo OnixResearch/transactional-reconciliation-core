@@ -24,6 +24,10 @@ The core provides these decisions:
 - Freshness checks for revisions, desired state, policy, and prerequisites.
 - Exact predecessor and successor publication intents.
 - Publication observation classification.
+- Separate not-published, published, publication-unknown, and conflicting persistence knowledge.
+- Quarantine after uncertain commit, repair, corruption, missing state, or conflict.
+- Exact predecessor or successor read-back reconciliation.
+- Published-reservation admission before effect dispatch.
 - Attempt reservation before effect dispatch.
 - `PendingUnobserved` recovery without inferred success or failure.
 - Explicit acknowledged retry and abandonment.
@@ -45,7 +49,9 @@ The Octet gate uses revision `731571fbfffd0b7db11ac0cc9d3939105ddc71e2`. All cur
 
 ## Claim boundary
 
-The core checks deterministic transitions over supplied values. It does not prove persistence, transaction atomicity, lock ownership, external effect truth, operator authority, or production readiness.
+The core checks deterministic transitions over supplied values. Supplied commit and read-back observations can be false or stale.
+
+The core does not prove persistence, transaction atomicity, repair completeness, lock ownership, external effect truth, operator authority, or production readiness.
 
 ## License
 

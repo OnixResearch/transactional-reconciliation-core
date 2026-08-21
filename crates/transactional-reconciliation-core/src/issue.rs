@@ -32,4 +32,12 @@ pub enum CoreError {
     AcknowledgementRequired,
     /// A terminal or abandoned attempt cannot retry or abandon again.
     AttemptNotPending,
+    /// Publication and reservation identities do not form one binding.
+    PersistenceBindingMismatch,
+    /// Dispatch admission requires observed publication.
+    PersistenceNotPublished,
+    /// The selected persistence decision remains quarantined.
+    PersistenceQuarantined,
+    /// Read-back reconciliation requires a quarantined decision.
+    PersistenceNotQuarantined,
 }

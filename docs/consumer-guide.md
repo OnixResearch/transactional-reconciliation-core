@@ -18,14 +18,26 @@ A consumer supplies all observations and executes all effects.
 4. Classify the observed predecessor, successor, and content identity.
 5. Stop if the outcome is stale, invalid, or uncertain.
 
+## Persistence uncertainty
+
+If a commit result cannot prove prior or successor state, call `classify_commit` with `OutcomeUnknown`. The decision enters quarantine and returns a reopen intent.
+
+After the shell reopens the store, call `reconcile_read_back` with the exact observed predecessor, reservation row, missing row, or corrupt row.
+
+Only an exact successor clears quarantine as published. An exact predecessor clears quarantine as not published. Missing, corrupt, and conflicting observations stay blocked.
+
+Storage repair makes a store openable. It does not establish product history or effect authority.
+
 ## Effect dispatch
 
 1. Create a distinct attempt identity.
 2. Build the reservation value.
 3. Publish the reservation in the consumer store.
 4. Read the exact durable reservation.
-5. Request a dispatch intent only after exact read-back.
-6. Execute the product effect in the consumer shell.
+5. Classify the commit and reconcile read-back when quarantine is present.
+6. Request a published-reservation admission token.
+7. Request a dispatch intent only after exact read-back.
+8. Execute the product effect in the consumer shell.
 
 ## Recovery
 
