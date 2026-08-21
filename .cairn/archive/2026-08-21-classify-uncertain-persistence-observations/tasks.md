@@ -13,12 +13,12 @@
 
 - [x] [parallel] Add positive publication, reopened-successor, reopened-prior, and dispatch tests. r[onix.reconciliation.persistence_validation]
 - [x] [parallel] Add uncertain, repair, corrupt, conflict, missing, stale, foreign, and pre-reconciliation dispatch tests. r[onix.reconciliation.persistence_validation]
-- [ ] [serial] Pilot the published contract in Lattice and Durable Authority State through immutable revisions. r[onix.reconciliation.persistence_consumers]
+- [x] [serial] Pilot the published contract in Lattice and Durable Authority State through immutable revisions. r[onix.reconciliation.persistence_consumers]
 
 ## Closeout
 
 - [x] [serial] Update claim boundaries and consumer guidance. r[onix.reconciliation.persistence_consumers]
-- [ ] [parallel] Run workspace tests, all-target Clippy, Octet, Cairn gates, consumer pilots, and Nix checks. r[onix.reconciliation.persistence_validation]
+- [x] [parallel] Run workspace tests, all-target Clippy, Octet, Cairn gates, consumer pilots, and Nix checks. r[onix.reconciliation.persistence_validation]
 
 ## Verification Coverage
 
