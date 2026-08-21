@@ -1,0 +1,7 @@
+# The official Octet deny-all hook owns severity. Do not add disabled lints,
+# warning levels, finding baselines, or broad exceptions.
+
+[octet]
+core_source_scopes = ["crates/transactional-reconciliation-core/src/"]
+module_file_count_max = 12
+sealed_enum_marker = "transactional_reconciliation_sealed"

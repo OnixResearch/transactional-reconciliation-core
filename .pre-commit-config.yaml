@@ -1,0 +1,6 @@
+repos:
+  - repo: ssh://git@github.com/OnixResearch/octet.git
+    rev: 731571fbfffd0b7db11ac0cc9d3939105ddc71e2
+    hooks:
+      - id: octet-deny-all
+        args: ["--workspace", "--", "--all-targets", "--all-features"]
