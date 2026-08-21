@@ -11,7 +11,7 @@ repository = "https://seed.radicle.garden/z4Tky6zvC8w4Y6c4YBzNxVbq5n752.git"
 publish = false
 
 [workspace.dependencies]
-blake3 = { version = "1.8.3", default-features = false }
+blake3 = { version = "=1.8.2", default-features = false }
 
 [workspace.metadata.octet]
 default_scope = ["--workspace"]
