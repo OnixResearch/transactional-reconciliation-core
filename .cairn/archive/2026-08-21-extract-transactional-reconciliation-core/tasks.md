@@ -19,5 +19,5 @@
 
 - [x] [parallel] r[onix.reconciliation.crash_fixtures.negative] Add process-death fixtures before reserve, after reserve, during effect, and before terminal publication.
 - [x] [parallel] r[onix.reconciliation.explicit_retry.negative] Add stale, duplicate, foreign-attempt, unacknowledged, and terminal-reuse tests.
-- [ ] [serial] r[onix.reconciliation.consumer_pilots] Cut Lattice and Mantle focused paths over to the shared core.
-- [ ] [serial] r[onix.reconciliation.source_revision] Run repository checks, crash probes, consumer pilots, Cairn validation, and all change gates.
+- [x] [serial] r[onix.reconciliation.consumer_pilots] Cut Lattice and Mantle focused paths over to the shared core.
+- [x] [serial] r[onix.reconciliation.source_revision] Run repository checks, crash probes, consumer pilots, Cairn validation, and all change gates.
