@@ -47,6 +47,8 @@ nix flake check -L
 
 The Octet gate uses revision `731571fbfffd0b7db11ac0cc9d3939105ddc71e2`. All current Octet lints are errors.
 
+See [`docs/consumer-pilots.md`](docs/consumer-pilots.md) for the immutable Lattice and UCAN durable-authority pilot revisions.
+
 ## Claim boundary
 
 The core checks deterministic transitions over supplied values. Supplied commit and read-back observations can be false or stale.
