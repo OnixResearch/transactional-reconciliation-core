@@ -14,7 +14,7 @@ This receipt covers the pre-pilot producer implementation. Consumer pilots and l
 - Cairn proposal, design, and tasks gates: passed.
 - `nix flake check -L`: passed all checks for `x86_64-linux`.
 
-The unavailable remote builder at `10.10.10.1` did not block local Nix execution.
+The unavailable remote builder did not block local Nix execution.
 
 ## Non-claims
 
